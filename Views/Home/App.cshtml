@@ -1,0 +1,9 @@
+@model NumberToWords.Models.ConvertViewModel
+@{
+    ViewData["Title"] = "App";
+}
+
+<h1 class="mb-3">App</h1>
+<p class="text-muted">Enter a dollar amount; the server converts it to words.</p>
+
+<partial name="_ConverterForm" model="Model" />

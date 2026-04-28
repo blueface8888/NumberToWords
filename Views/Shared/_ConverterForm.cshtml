@@ -1,0 +1,82 @@
+@model NumberToWords.Models.ConvertViewModel
+
+<form asp-controller="Home" asp-action="@Model.FormAction" method="post" class="mb-4"
+      data-async="@(Model.ShowTrace ? "true" : "false")">
+    <div class="mb-3">
+        <label for="Input" class="form-label">Number</label>
+        <input type="text"
+               id="Input"
+               name="Input"
+               class="form-control"
+               placeholder="e.g. 123.45"
+               value="@Model.Input"
+               maxlength="64"
+               autocomplete="off"
+               autofocus />
+        <div class="form-text">Commas are added automatically. Up to 2 decimal places. A leading <code>-</code> is allowed for refunds.</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Convert</button>
+</form>
+
+<div id="ntw-error-slot">
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="alert alert-danger" role="alert">@Model.Error</div>
+    }
+</div>
+
+<div id="ntw-result-slot">
+    @if (!string.IsNullOrEmpty(Model.Output))
+    {
+        <div class="card">
+            <div class="card-header">Result</div>
+            <div class="card-body">
+                <p class="card-text fs-5 fw-semibold">@Model.Output</p>
+            </div>
+        </div>
+    }
+</div>
+
+<div id="ntw-trace-slot">
+    @if (Model.ShowTrace && Model.Trace is not null)
+    {
+        <div class="card mt-4">
+            <div class="card-header">Conversion trace</div>
+            <div class="card-body">
+                <dl class="row mb-3">
+                    <dt class="col-sm-3">Cleansed input</dt>
+                    <dd class="col-sm-9"><code>@Model.Trace.Cleansed</code></dd>
+                    <dt class="col-sm-3">Integer part</dt>
+                    <dd class="col-sm-9"><code>@Model.Trace.IntegerPart</code></dd>
+                    <dt class="col-sm-3">Cents part</dt>
+                    <dd class="col-sm-9"><code>@(string.IsNullOrEmpty(Model.Trace.CentsPart) ? "(none)" : Model.Trace.CentsPart)</code></dd>
+                </dl>
+
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Pop order</th>
+                            <th>Chunk</th>
+                            <th>Scale idx</th>
+                            <th>Scale word</th>
+                            <th>Chunk words</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Trace.Chunks.Count; i++)
+                        {
+                            var step = Model.Trace.Chunks[i];
+                            <tr>
+                                <td>@(i + 1)</td>
+                                <td><code>@step.Chunk</code></td>
+                                <td>@step.ScaleIndex</td>
+                                <td>@(string.IsNullOrEmpty(step.ScaleWord) ? "—" : step.ScaleWord)</td>
+                                <td>@(string.IsNullOrEmpty(step.ChunkWords) ? "(skipped)" : step.ChunkWords)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
